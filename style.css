@@ -532,3 +532,48 @@ main h2:not(.detail h2) { font-weight: bold; }
   .tabs a { padding-top: 0; padding-bottom: 4px; }
   .sprite { width: 42px; height: 42px; }
 }
+
+/* ---- Phones and small screens: project popup and photo viewer ----
+   100vh on iPhone Safari is the height with its toolbars hidden, so a popup sized
+   with it ran under the address bar and hid the close button. dvh is the height
+   actually visible. The page behind is locked while a popup is open, so scrolling
+   moves only the popup. */
+html:has(dialog[open]) { overflow: hidden; }
+.detail { max-height: calc(100dvh - 48px); overscroll-behavior: contain; }
+.lightbox { height: 100dvh; overscroll-behavior: contain; }
+.lightbox img { max-height: calc(100dvh - 100px); }
+.lb-count { bottom: max(12px, env(safe-area-inset-bottom)); }
+@media (max-width: 600px) {
+  /* the popup becomes a full-screen sheet, close button pinned to its top corner */
+  .detail {
+    width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh;
+    margin: 0; border: 0; border-radius: 0; border-top: 4px solid var(--bar, var(--accent));
+  }
+  .detail-inner { padding: 16px 18px calc(32px + env(safe-area-inset-bottom)); }
+  .detail-close {
+    top: max(10px, env(safe-area-inset-top)); margin: 0 -4px 6px 12px;
+    width: 42px; height: 42px; font-size: 18px;
+    box-shadow: 0 2px 10px rgb(0 0 0 / .25);
+  }
+  .detail h2 { font-size: 1.5rem; padding-top: 4px; }
+  .lb-close { top: max(12px, env(safe-area-inset-top)); }
+  .lb-nav { top: auto; bottom: max(40px, calc(env(safe-area-inset-bottom) + 28px)); transform: none; }
+}
+/* Narrow phones (iPhone SE/mini, ~320–380px): keep everything inside the screen */
+.course-groups { grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); }
+.course-group { min-width: 0; }
+.filters { flex-wrap: wrap; row-gap: 4px; }
+@media (max-width: 600px) { .course-groups { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 400px) {
+  .tabs { gap: 4px; }
+  .tabs a { font-size: 1rem; letter-spacing: .02em; padding-left: 4px; padding-right: 4px; margin-right: 0; }
+  .course-code { flex-basis: 76px; font-size: 13px; }
+  .course-list li:not(:has(.course-code))::before { flex-basis: 76px; }
+}
+@media (max-width: 400px) { .course-list li { flex-wrap: wrap; row-gap: 2px; } .upcoming { margin-left: 88px; } }
+@media (max-width: 400px) {
+  .course-list li { flex-direction: column; align-items: flex-start; gap: 0; }
+  .course-code { flex-basis: auto; }
+  .course-list li:not(:has(.course-code))::before { display: none; }
+  .upcoming { margin: 3px 0 0; }
+}
