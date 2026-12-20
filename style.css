@@ -1,7 +1,7 @@
 :root {
   /* Palette: #4A1B1F oxblood · #6F1E2A maroon · #9A4D4F rose · #C9B3A7 taupe · #F7F0E8 cream */
-  --bg: #f7f0e8;          /* cream */
-  --surface: #fbf7f2;     /* cream, a touch lighter for cards */
+  --bg: #faf0e2;          /* warm cream */
+  --surface: #fdf7ee;     /* warm cream, a touch lighter for cards */
   --text: #4a1b1f;        /* oxblood ink */
   --muted: #8a4a4c;       /* rose, darkened slightly for readable small text */
   --line: #e0cfc5;        /* taupe, lightened for hairlines */
@@ -578,3 +578,8 @@ html:has(dialog[open]) { overflow: hidden; }
   .upcoming { margin: 3px 0 0; }
 }
 .eyebrow:empty { display: none; }
+
+/* Dark mode: the intro at the top in the same warm cream as the light-mode page */
+:root[data-theme="dark"] header.hero h1,
+:root[data-theme="dark"] header.hero .title,
+:root[data-theme="dark"] header.hero .tagline { color: #faf0e2; }
