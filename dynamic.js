@@ -1,5 +1,5 @@
 // Dynamic layer, loaded only by dynamic.html (the "more dynamic" design option).
-// Adds: an oscilloscope trace under the hero, a staggered hero entrance, cards
+// Adds: a belt of PCBs under the intro, a staggered hero entrance, cards
 // that rise in as you scroll and tilt toward the cursor, a sliding tab underline,
 // a fade between tabs, a slim header that appears once you scroll past the top,
 // and a timeline line that fills in as you read down it.
@@ -17,198 +17,92 @@
   document.body.classList.add("dyn");
   if (!reduce) document.body.classList.add("dyn-motion");
 
-  // ---------- 1. Draw a signal, see its spectrum ----------
-  // The pad is a 10 ms window sampled 512 times (51.2 kHz), so FFT bins are
-  // 100 Hz apart, shown up to 20 kHz on a log axis. Draw in the top panel
-  // (time); drag bars in the bottom panel (frequency) to add or remove a tone,
-  // which is the easy way to get high frequencies in without wiggling the mouse.
-  const N = 512, BINS = 200, T_MS = 10, DF = 1000 / T_MS;     // DF = 100 Hz per bin
-  const FLO = 80, FHI = 22000;                                  // log axis limits, Hz
-  const logX = (f) => Math.log(f / FLO) / Math.log(FHI / FLO);  // Hz -> 0..1 across the panel
-  const TICKS = [[100, "100"], [200, "200"], [500, "500"], [1000, "1k"], [2000, "2k"], [5000, "5k"], [10000, "10k"], [20000, "20 k"]];   // ticks() adds the unit: last label reads "20 kHz"
-  const lab = document.createElement("section");
-  lab.className = "fft-lab";
-  lab.setAttribute("aria-label", "Signal sketchpad: draw a waveform to see its frequency spectrum");
-  lab.innerHTML = `
-    <div class="fft-head">
-      <span class="fft-title">Draw a signal</span>
-      <span class="fft-hint">draw in the top panel, or drag the bars below to add frequencies</span>
-      <button type="button" class="fft-btn" data-act="sine">Sine</button>
-      <button type="button" class="fft-btn" data-act="square">Square</button>
-      <button type="button" class="fft-btn" data-act="clear">Clear</button>
-    </div>
-    <div class="fft-panel fft-time"><canvas></canvas><span class="fft-tag">x(t)</span></div>
-    <div class="fft-axis fft-axis-t"></div>
-    <div class="fft-panel fft-freq"><canvas></canvas><span class="fft-tag">|X(f)| · log f</span></div>
-    <div class="fft-axis fft-axis-f"></div>`;
-  hero.append(lab);   // sits beside the intro on wide screens (see .dyn .hero in dynamic.css)
-  const timeBox = lab.querySelector(".fft-time"), freqBox = lab.querySelector(".fft-freq");
-  const tc = timeBox.querySelector("canvas"), fc = freqBox.querySelector("canvas");
-  const tx = tc.getContext("2d"), fx = fc.getContext("2d");
-
-  // axis tick labels (HTML, so they use the page font)
-  function ticks(el, marks, unit, title) {
-    el.replaceChildren(...marks.map(([pos, text], i) => {
-      const s = document.createElement("span");
-      s.style.left = `${pos * 100}%`;
-      s.className = i === 0 ? "first" : i === marks.length - 1 ? "last" : "";
-      s.textContent = text;
-      s.dataset.v = text;
-      return s;
-    }));
-    el.lastChild.textContent += el.lastChild.textContent.endsWith("k") ? unit : ` ${unit}`;   // units on the last tick, plot-style
-  }
-  ticks(lab.querySelector(".fft-axis-t"), [0, 2, 4, 6, 8, 10].map((ms) => [ms / T_MS, String(ms)]), "ms");
-  ticks(lab.querySelector(".fft-axis-f"), TICKS.map(([f, t]) => [logX(f), t]), "Hz");
-
-  const sig = new Float32Array(N);
-  const presets = {
-    sine: (u) => 0.75 * Math.sin(2 * Math.PI * 4 * u),
-    square: (u) => (Math.sin(2 * Math.PI * 3 * u) >= 0 ? 0.6 : -0.6),
-    clear: () => 0,
-  };
-  const load = (name) => { for (let i = 0; i < N; i++) sig[i] = presets[name](i / N); };
-  load("sine");    // starts as a clean 400 Hz sine
-
-  // radix-2 FFT (N is a power of two); amp/phase hold bins 1..BINS
-  const re = new Float32Array(N), im = new Float32Array(N);
-  const amp = new Float32Array(BINS + 1), phs = new Float32Array(BINS + 1), shown = new Float32Array(BINS + 1);
-  function fft() {
-    let mean = 0;
-    for (let i = 0; i < N; i++) mean += sig[i];
-    mean /= N;
-    for (let i = 0, j = 0; i < N; i++) {            // bit-reversed copy, DC removed
-      re[j] = sig[i] - mean; im[j] = 0;
-      let bit = N >> 1;
-      for (; j & bit; bit >>= 1) j ^= bit;
-      j |= bit;
-    }
-    for (let len = 2; len <= N; len <<= 1) {
-      const ang = (-2 * Math.PI) / len, wr = Math.cos(ang), wi = Math.sin(ang);
-      for (let s = 0; s < N; s += len) {
-        let cr = 1, ci = 0;
-        for (let q = 0; q < len / 2; q++) {
-          const a = s + q, b = a + len / 2;
-          const xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
-          re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
-          const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
-        }
+  // ---------- 0. Belt of PCBs sliding across the screen under the intro ----------
+  // Each board is a background-free photo (images/belt). Every board body is the same height;
+  // parts that hang off the board (ESP32 antennas, connectors) stick out past it.
+  // Clicking a board scrolls to its project card and highlights it.
+  // [file, board width, board height, photo width, photo height, photo offset x, photo offset y] in px
+  const BOARDS = [
+    ["gce-power", 131.0, 90.0, 134.9, 90.9, -1.5, -0.4],
+    ["mtv3-front", 89.9, 90.0, 99.8, 105.7, -8.3, -12.2],
+    ["matcha", 108.5, 90.0, 109.9, 92.8, -0.7, -1.7],
+    ["blt-imu", 82.4, 67.5, 84.2, 71.4, -1.4, -1.4],
+    ["gce-main", 90.1, 90.0, 90.4, 90.6, -0.1, -0.3],
+    ["mtv3-back", 90.1, 90.0, 90.8, 101.0, -0.2, -10.6],
+    ["blt-main", 109.1, 90.0, 110.6, 92.1, -0.9, -0.2],
+  ];
+  const PROJECT_OF = { "gce-power": "gce", "gce-main": "gce", "mtv3-front": "space-drone", "mtv3-back": "space-drone",
+    "matcha": "matcha-flow", "blt-imu": "baselinetech", "blt-main": "baselinetech" };
+  const projectTitle = (id) => ((typeof PROJECTS !== "undefined" && PROJECTS.find((p) => p.id === id)) || {}).title || id;
+  const belt = document.createElement("div");
+  belt.className = "pcb-belt";
+  belt.setAttribute("role", "group");
+  belt.setAttribute("aria-label", "Boards I've built: choose one to jump to its project");
+  const beltTrack = document.createElement("div");
+  beltTrack.className = "pcb-track";
+  const set = document.createDocumentFragment();
+  BOARDS.forEach(([f, bw, bh, w, h, x, y]) => {
+    const slot = document.createElement("button");
+    slot.type = "button";
+    slot.className = "pcb";
+    slot.dataset.project = PROJECT_OF[f];
+    slot.setAttribute("aria-label", `Jump to ${projectTitle(PROJECT_OF[f])}`);
+    slot.style.cssText = `width:${bw}px;height:${bh}px`;
+    const img = document.createElement("img");
+    img.src = `images/belt/${f}.png?v=2`;   // bump when the images change
+    img.alt = "";
+    img.decoding = "async";
+    img.style.cssText = `width:${w}px;height:${h}px;left:${x}px;top:${y}px`;
+    slot.append(img);
+    set.append(slot);
+  });
+  beltTrack.append(set);
+  belt.append(beltTrack);
+  hero.after(belt);
+  // repeat the set until it covers the screen twice over, then slide by exactly one set so it loops seamlessly
+  const one = beltTrack.children.length;
+  function fillBelt() {
+    const setW = beltTrack.scrollWidth / (beltTrack.children.length / one);
+    while (beltTrack.scrollWidth < innerWidth + setW * 1.05) {
+      for (let i = 0; i < one; i++) {
+        const copy = beltTrack.children[i].cloneNode(true);
+        copy.tabIndex = -1;                       // keyboard users get each board once
+        copy.setAttribute("aria-hidden", "true");
+        beltTrack.append(copy);
       }
     }
-    for (let q = 1; q <= BINS; q++) { amp[q] = (2 / N) * Math.hypot(re[q], im[q]); phs[q] = Math.atan2(im[q], re[q]); }
+    beltTrack.style.setProperty("--set", `${setW}px`);
+    beltTrack.style.setProperty("--dur", `${setW / 28}s`);   // about 28 px per second
   }
-  // the signal can go past ±1 once tones are added; the views scale to fit
-  const yScale = () => { let m = 1; for (let i = 0; i < N; i++) m = Math.max(m, Math.abs(sig[i])); return m; };
-  const fScale = () => { let m = 1; for (let q = 1; q <= BINS; q++) m = Math.max(m, shown[q], amp[q]); return m; };
+  fillBelt();
+  addEventListener("resize", fillBelt);
 
-  function fit(c, box) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = box.clientWidth, h = box.clientHeight;
-    c.width = w * dpr; c.height = h * dpr; c.style.width = w + "px"; c.style.height = h + "px";
-    c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
-    return [w, h];
-  }
-  let TW, TH, FW, FH, dirty = true;
-  function sizeAll() { [TW, TH] = fit(tc, timeBox); [FW, FH] = fit(fc, freqBox); dirty = true; }
-
-  function lines(ctx, w, h, xs, rows) {
-    ctx.strokeStyle = cssVar("--line"); ctx.lineWidth = 1;
-    xs.forEach((f) => { const x = Math.round(f * w) + 0.5; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); });
-    for (let i = 1; i < rows; i++) { const y = Math.round((h * i) / rows) + 0.5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-  }
-  const binEdges = (q) => [logX((q - 0.5) * DF) * FW, logX((q + 0.5) * DF) * FW];
-  function drawTime() {
-    tx.clearRect(0, 0, TW, TH);
-    lines(tx, TW, TH, [1, 2, 3, 4, 5, 6, 7, 8, 9].map((m) => m / T_MS), 4);
-    const sc = yScale();
-    tx.beginPath();
-    for (let i = 0; i < N; i++) {
-      const x = (i / (N - 1)) * TW, y = TH / 2 - (sig[i] / sc) * (TH / 2 - 5);
-      i ? tx.lineTo(x, y) : tx.moveTo(x, y);
-    }
-    tx.strokeStyle = cssVar("--accent"); tx.lineWidth = 1.75; tx.lineJoin = "round"; tx.stroke();
-  }
-  let hoverBin = 0;
-  function drawFreq() {
-    fx.clearRect(0, 0, FW, FH);
-    lines(fx, FW, FH, TICKS.map(([f]) => logX(f)), 2);
-    const sc = fScale();
-    for (let q = 1; q <= BINS; q++) {
-      const h = Math.max(shown[q] > 0.004 ? 1 : 0, (shown[q] / sc) * (FH - 6));
-      if (!h) continue;
-      // a stem per bin, same width everywhere (log bins vary a lot in width)
-      const [x0, x1] = binEdges(q), w = Math.max(1.5, Math.min(4, x1 - x0 - 1)), cx = (x0 + x1) / 2;
-      fx.globalAlpha = q === hoverBin ? 1 : 0.9;
-      fx.fillStyle = q === hoverBin ? cssVar("--text") : cssVar("--accent");
-      fx.fillRect(cx - w / 2, FH - h, w, h);
-    }
-    fx.globalAlpha = 1;
-  }
-
-  // ---- draw in the time panel: fill every column between the last point and this one
-  let last = null;
-  function paint(e) {
-    const r = tc.getBoundingClientRect(), sc = yScale();
-    const i = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (N - 1));
-    const v = Math.max(-1, Math.min(1, -((e.clientY - r.top) / r.height - 0.5) * 2.1)) * sc;
-    if (last) {
-      const [i0, v0] = last, n = Math.abs(i - i0);
-      for (let s = 0; s <= n; s++) sig[i0 + Math.sign(i - i0) * s] = v0 + (v - v0) * (n ? s / n : 1);
-    } else sig[i] = v;
-    last = [i, v]; dirty = true;
-  }
-  tc.addEventListener("pointerdown", (e) => { tc.setPointerCapture(e.pointerId); last = null; paint(e); });
-  tc.addEventListener("pointermove", (e) => { if (tc.hasPointerCapture(e.pointerId)) paint(e); });
-  tc.addEventListener("pointerup", () => { last = null; });
-
-  // ---- drag a bar in the frequency panel: set that tone's amplitude, keep its phase
-  let dragBin = 0, dragScale = 1;
-  function binAt(e) {
-    const r = fc.getBoundingClientRect();
-    const u = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-    return Math.max(1, Math.min(BINS, Math.round((FLO * Math.pow(FHI / FLO, u)) / DF)));
-  }
-  function setTone(e) {
-    const r = fc.getBoundingClientRect();
-    const q = dragBin;
-    const target = Math.max(0, Math.min(1, (r.bottom - e.clientY - 1) / (r.height - 6))) * dragScale;
-    const a = amp[q], p = a > 1e-3 ? phs[q] : -Math.PI / 2;     // a new tone starts as a sine
-    const d = target - a;
-    for (let n = 0; n < N; n++) sig[n] += d * Math.cos((2 * Math.PI * q * n) / N + p);
-    fft(); dirty = true;
-  }
-  fc.addEventListener("pointerdown", (e) => {
-    fc.setPointerCapture(e.pointerId);
-    dragBin = binAt(e); dragScale = fScale(); hoverBin = dragBin; setTone(e);
+  // click a board: show the Experience tab (with every card), scroll to the project's card and light it up
+  beltTrack.addEventListener("click", (e) => {
+    const b = e.target.closest(".pcb"); if (!b) return;
+    const id = b.dataset.project;
+    const expTab = document.getElementById("tab-experience");
+    if (expTab && expTab.getAttribute("aria-selected") !== "true") {   // tabs follow the URL hash
+      addEventListener("hashchange", () => requestAnimationFrame(() => spotlight(id)), { once: true });
+      location.hash = "experience";
+    } else spotlight(id);
   });
-  fc.addEventListener("pointermove", (e) => {
-    if (fc.hasPointerCapture(e.pointerId)) setTone(e);
-    else hoverBin = binAt(e);
-    const f = hoverBin * DF;
-    fc.title = `${f >= 1000 ? (f / 1000).toFixed(1) + " kHz" : f + " Hz"}: amplitude ${amp[hoverBin].toFixed(2)}`;
-  });
-  fc.addEventListener("pointerleave", () => { if (!dragBin) hoverBin = 0; });
-  fc.addEventListener("pointerup", () => { dragBin = 0; });
-
-  lab.addEventListener("click", (e) => {
-    const b = e.target.closest(".fft-btn"); if (!b) return;
-    load(b.dataset.act); dirty = true;
-  });
-
-  sizeAll();
-  addEventListener("resize", sizeAll);
-  new MutationObserver(() => { dirty = true; }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-  (function loop() {
-    if (dirty) { fft(); drawTime(); dirty = false; }
-    for (let q = 1; q <= BINS; q++) {
-      const d = amp[q] - shown[q];
-      shown[q] = Math.abs(d) > 0.0005 && !reduce && !dragBin ? shown[q] + d * 0.35 : amp[q];
+  function spotlight(id) {
+    let target = document.querySelector(`#timeline-experience a.card[href="#${id}"]`);
+    if (!target) {   // a filter is hiding it: switch back to All
+      const all = [...document.querySelectorAll("#filters button")].find((x) => x.textContent.trim() === "All");
+      if (all) all.click();
+      target = document.querySelector(`#timeline-experience a.card[href="#${id}"]`);
     }
-    drawFreq();
-    requestAnimationFrame(loop);
-  })();
-
-  if (reduce) return; // everything below is motion
+    if (!target) return;
+    target.classList.add("in");                 // skip its scroll-in animation
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    target.classList.remove("spotlight");
+    void target.offsetWidth;                    // restart the glow if it's clicked again
+    target.classList.add("spotlight");
+    clearTimeout(target._spot);
+    target._spot = setTimeout(() => target.classList.remove("spotlight"), 3200);
+  }
 
   // ---------- 2. Things rise in as they scroll into view ----------
   const REVEAL = ".card, .pub, .research-item, .course-group, .skills-block, .section-head, .panel > h2, .panel-intro";
@@ -302,6 +196,78 @@
   new MutationObserver(syncBar).observe(tabs, { attributes: true, subtree: true, attributeFilter: ["aria-selected"] });
   new IntersectionObserver(([e]) => bar.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0))
     .observe(hero);
+
+  // ---------- 5b. Centred timeline: cards alternate sides across the whole timeline, not per year ----------
+  function sides() {
+    document.querySelectorAll("#timeline-experience .card").forEach((c, i) => c.classList.toggle("side-r", i % 2 === 1));
+    document.querySelectorAll("#timeline-experience .year-group").forEach((g) =>
+      g.classList.toggle("few", g.querySelectorAll(".card").length <= 2));
+  }
+  // Tuck each year up into the free space beside the year above it: the cards of one year may hang
+  // below their year's box on the side the next year leaves empty, so nothing overlaps.
+  const GAP = 22;
+  const docTop = (el) => { let y = 0; for (let e = el; e; e = e.offsetParent) y += e.offsetTop; return y; };   // ignores the rise-in transform
+  function tuck() {
+    const groups = [...document.querySelectorAll("#timeline-experience .year-group")];
+    groups.forEach((g) => { const gr = g.querySelector(".grid"); if (gr) gr.style.marginBottom = ""; });
+    if (innerWidth < 761) return;
+    const low = { l: -Infinity, r: -Infinity };   // lowest card bottom so far on each side
+    groups.forEach((g, k) => {
+      const cards = [...g.querySelectorAll(".card")];
+      if (k > 0) {
+        const prevGrid = groups[k - 1].querySelector(".grid");
+        let shift = Infinity;
+        cards.forEach((c) => {
+          const side = c.classList.contains("side-r") ? "r" : "l";
+          shift = Math.min(shift, docTop(c) - (low[side] + GAP));
+        });
+        shift = Math.max(0, Math.min(shift, prevGrid.offsetHeight - 90));
+        if (shift > 0) prevGrid.style.marginBottom = `${-shift}px`;
+      }
+      cards.forEach((c) => {
+        const side = c.classList.contains("side-r") ? "r" : "l";
+        low[side] = Math.max(low[side], docTop(c) + c.offsetHeight);
+      });
+    });
+  }
+  function layout() { sides(); tuck(); }
+  layout();
+  const tl = document.getElementById("timeline-experience");
+  if (tl) new MutationObserver(layout).observe(tl, { childList: true });
+  addEventListener("resize", tuck);
+  addEventListener("load", tuck);
+  if (document.fonts) document.fonts.ready.then(tuck);
+
+  // Hovering a card lights the stretch of line from its year down to the card, and the year itself
+  const stem = document.createElement("div");
+  stem.className = "stem";
+  stem.setAttribute("aria-hidden", "true");
+  document.body.append(stem);
+  let lit = null;   // the card being pointed at
+  function drawStem() {
+    if (!lit || innerWidth < 761) { stem.classList.remove("on"); return; }
+    const pill = lit.closest(".year-group").querySelector(".year").getBoundingClientRect();
+    const c = lit.getBoundingClientRect();
+    const tick = c.top + 40, mid = pill.top + pill.height / 2;
+    stem.style.left = `${pill.left + pill.width / 2 + scrollX}px`;
+    stem.style.top = `${Math.min(tick, mid) + scrollY}px`;
+    stem.style.height = `${Math.abs(tick - mid)}px`;
+    stem.classList.add("on");
+  }
+  function light(card) {
+    if (lit === card) return;
+    if (lit) { lit.closest(".year-group")?.classList.remove("hl"); lit.classList.remove("lit"); }
+    lit = card;
+    if (lit) { lit.closest(".year-group").classList.add("hl"); lit.classList.add("lit"); }
+    drawStem();
+  }
+  if (tl) {
+    tl.addEventListener("pointerover", (e) => light(e.target.closest(".card")));
+    tl.addEventListener("pointerleave", () => light(null));
+    tl.addEventListener("focusin", (e) => light(e.target.closest(".card")));
+    tl.addEventListener("focusout", () => light(null));
+  }
+  addEventListener("scroll", () => { if (lit) drawStem(); }, { passive: true });   // the year label is sticky, so follow it
 
   // ---------- 6. Timeline line fills in as you read ----------
   let ticking = false;

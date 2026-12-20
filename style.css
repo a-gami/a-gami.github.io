@@ -577,3 +577,4 @@ html:has(dialog[open]) { overflow: hidden; }
   .course-list li:not(:has(.course-code))::before { display: none; }
   .upcoming { margin: 3px 0 0; }
 }
+.eyebrow:empty { display: none; }

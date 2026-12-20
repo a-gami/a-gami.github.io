@@ -79,6 +79,17 @@ const PHOTOS = {
     { src: "images/rehab-stairs/13.jpg", name: "StepsAssembled.JPG", caption: "The two steps assembled" },
     { src: "images/rehab-stairs/11.jpg", name: "Stairs.JPG", caption: "The finished portable stairs with handrails and wheels" },
   ],
+  "solar-filter": [
+    { src: "images/solar-filter/01.jpg", name: "IMG_1824.JPG", caption: "The filter and its cap" },
+    { src: "images/solar-filter/02.jpg", name: "IMG_1825.JPG", caption: "The filter mount" },
+    { src: "images/solar-filter/04.jpg", name: "IMG_1827.jpg", caption: "The filter fitted to the lens" },
+    { src: "images/solar-filter/05.jpg", name: "DSC08083.JPG", caption: "Apr 8, 2024, 2:19 pm" },
+    { src: "images/solar-filter/06.jpg", name: "DSC08099.JPG", caption: "Apr 8, 2024, 2:26 pm" },
+    { src: "images/solar-filter/07.jpg", name: "DSC08105.JPG", caption: "Apr 8, 2024, 2:29 pm" },
+    { src: "images/solar-filter/08.jpg", name: "DSC08121.jpg", caption: "Apr 8, 2024, 2:35 pm" },
+    { src: "images/solar-filter/09.jpg", name: "DSC08159.JPG", caption: "Blurry sunspots (photo taken from the car), 3:34 pm" },
+    { src: "images/solar-filter/10.jpg", name: "IMG_0277.JPG", caption: "Checking a shot on the camera's screen, 3:47 pm" },
+  ],
   "sumo-robot": [
     { src: "images/sumo-robot/09.jpg", name: "Sketch.PNG", caption: "Early design sketch of the robot" },
     { src: "images/sumo-robot/08.jpg", name: "Schematic.JPG", caption: "Hand-drawn wiring schematic" },

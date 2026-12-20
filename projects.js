@@ -27,9 +27,9 @@ const PROFILE = {
   name: "Ava Gami",
   title: "Electrical Engineer",
   tagline:
-    "Electrical engineering student at Northeastern University (B.S. May 2027) with a passion for problem-solving and hands-on design.\n\nI design, bring up, and debug hardware: embedded systems, power electronics, and analog detector front-ends, from schematic to installation. I am driven by a love for learning, and I thrive in environments where I have autonomy and face difficult problems.\n\nPlease check out my page, and feel free to reach out on LinkedIn or through email!",
+    "Electrical engineering student at Northeastern University (B.S. May 2027) with a passion for problem-solving and hands-on design.\n\nFrom schematic to installation, I design embedded systems, power electronics, test hardware, and analog particle detectors. I am driven by a love for learning, and I thrive in environments where I have autonomy and face difficult problems.\n\nPlease reach out anytime!",
   // Shown small above your name. Use "" to hide it, or e.g. "Boston, MA".
-  location: "Boston, MA · Open to relocation",
+  location: "",   // line above your name; leave empty to hide it
   email: "avatgami@gmail.com", // shown with a click-to-copy button
   links: [
     { label: "LinkedIn", url: "https://www.linkedin.com/in/ava-gami/" },
@@ -319,6 +319,7 @@ const PROJECTS = [
   },
   {
     id: "gce",
+    banner: "images/thumbs/gce-banner.png",
     year: 2025,
     dates: "Fall 2025",
     title: "Semiconductor air-filter pleat-separation machine",
@@ -326,12 +327,12 @@ const PROJECTS = [
     org: "Generate × Great Combination Enterprise",
     category: ["Projects"],
     summary:
-      "An automated machine that separates the pleats of semiconductor-fab air filters, built for a manufacturer in Taiwan. It was Generate's first project with an overseas client. I designed the power board and the comb-insertion subsystem.",
+      "We built an automated machine for Great Combination Enterprise, a manufacturer in Taiwan, that separates the pleats of semiconductor-fab air filters. The machine reduces time spent manually separating the pleats of air filters in GCE's factory. This was Generate's first project with an overseas client.",
     highlights: [
-      "Designed the power distribution board: 24 VDC in, with 2× TPS56A37 buck regulators producing a 12 V rail (up to 7.4 A) and a 5 V rail (up to 3 A)",
-      "Designed the BLDC comb-insertion subsystem and selected its motors: MCT8315Z three-phase BLDC driver with PWM speed and direction control and integrated hall-sensor position feedback",
-      "Added limit switches to detect comb position, read by the MCU through pull-ups",
-      "Did layout for much of the primary NXP MCU-based control board, including the motor drivers, and reviewed the overall design",
+      "Designed the power distribution board: 24 VDC in, with buck regulators producing a 12 V rail (up to 7.4 A) and a 5 V rail (up to 3 A)",
+      "Designed the BLDC comb-insertion subsystem and selected its motors: three-phase BLDC driver with PWM speed and direction control, and integrated hall-sensor position feedback",
+      "Implemented limit switches to detect comb position, read by the MCU through pull-ups",
+      "Did layout for much of the primary NXP MCU-based control board, including the motor drivers. Reviewed the PCB's layout and provided feedback to team members",
     ],
     tags: ["Power", "Motor control", "PCB design", "Product dev"],
     image: "images/gce/09.jpg",
@@ -496,6 +497,21 @@ const PROJECTS = [
     highlights: [],
     tags: ["Mechanical", "Biomedical", "Client work"],
     image: "images/rehab-stairs/11.jpg",
+    link: "",
+  },
+  {
+    id: "solar-filter",
+    year: 2024,
+    dates: "Apr 2024",
+    title: "Solar filter",
+    role: "Design & build",
+    org: "Personal project",
+    category: ["Projects"],
+    summary:
+      "Specced, ordered, and cut a filter, then designed and 3D-printed a cap that holds the filter with friction. Allowed me to take photos of the 2024 eclipse!",
+    highlights: [],
+    tags: [],
+    image: "images/solar-filter/08.jpg",
     link: "",
   },
   {
