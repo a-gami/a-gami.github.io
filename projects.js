@@ -75,8 +75,8 @@ const PUBLICATIONS = [
     authors: "D. Mayer, …, A. Gami, …, A. N. Knaian",
     title:
       "Detectors and data acquisition for muon-catalyzed fusion events in the MuFusE diamond anvil cell",
-    venue: "In preparation for Nuclear Instruments and Methods in Physics Research Section A",
-    link: "",
+    venue: "Submitted to Nuclear Instruments and Methods in Physics Research Section A · arXiv:2612.35231 (2026)",
+    link: "https://arxiv.org/abs/2612.35231",
     note: "",
   },
 ];
@@ -310,7 +310,7 @@ const PROJECTS = [
       "Insertion heater driven by an SSR with PWM control, protected by thermal and electrical fuses",
       "Designed in Altium; brought up the final PCB",
       "Schematics now used as examples for future Generate students",
-      "Became Generate's earliest-working project, finishing one week before the showcase",
+      "Became Generate's fastest-completed project, finishing one week before the showcase",
     ],
     tags: ["Power", "AC mains", "Product dev"],
     image: "images/matcha-flow/05.jpg",

@@ -201,3 +201,43 @@
   .dyn .grid > .card:hover, .dyn .grid > .card.lit { z-index: 2; }
   .dyn-motion .grid > .card.in.tilting { transform: translateY(-3px); }
 }
+
+/* Years as a flat diamond that fits between the two card columns; the hover line runs behind the cards */
+@media (min-width: 761px) {
+  .dyn .year, .dyn .year-group.active .year, .dyn .year-group.hl .year {
+    background: none; border: 0; border-radius: 0; padding: 0;
+    width: 66px; height: 28px; line-height: 28px; font-size: .85rem; z-index: 1;
+  }
+  .dyn .year-group.active .year { transform: scale(1.38); }   /* grows as you reach its year, still narrower than the gap */
+  .dyn .grid > .card:hover .card-img, .dyn .grid > .card.lit .card-img { transform: none; }   /* photo no longer zooms past the card edge onto the line */
+  .dyn .year::before, .dyn .year::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    background: var(--line); transition: background-color .3s ease;
+  }
+  .dyn .year::after { inset: 1px 2px; background: var(--bg); }
+  .dyn .year-group.active .year::before, .dyn .year-group.hl .year::before { background: var(--accent); }
+  .stem { z-index: 0; }
+}
+/* No outline on the year diamond: just a patch of page colour that breaks the line */
+@media (min-width: 761px) {
+  .dyn .year::before { display: none; }
+  .dyn .year::after { inset: 0; }
+}
+/* The year grows more when you reach it; its page-colour patch is narrower so it still fits the gap */
+@media (min-width: 761px) {
+  .dyn .year, .dyn .year-group.active .year, .dyn .year-group.hl .year { width: 50px; }
+  .dyn .year-group.active .year { transform: scale(1.9); }
+}
+/* Belt sits evenly between the contact links above and the tab icons below */
+.pcb-belt { padding-top: 11px; padding-bottom: 25px; }
+@media (max-height: 700px) and (min-width: 601px) { .pcb-belt { padding: 5px 0 13px; } }
+/* Belt runs across the middle two-thirds of the window instead of edge to edge, with softer fades */
+@media (min-width: 761px) {
+  .pcb-belt { width: min(100%, max(1120px, 87.5vw)); margin-left: auto; margin-right: auto;   /* never narrower than the page content */
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 28%, #000 72%, transparent);
+            mask-image: linear-gradient(to right, transparent, #000 28%, #000 72%, transparent); }
+}
+/* Same long fade on narrow screens too */
+.pcb-belt { -webkit-mask-image: linear-gradient(to right, transparent, #000 28%, #000 72%, transparent);
+                    mask-image: linear-gradient(to right, transparent, #000 28%, #000 72%, transparent); }
