@@ -245,12 +245,12 @@
   document.body.append(stem);
   let lit = null;   // the card being pointed at
   function drawStem() {
-    if (!lit || innerWidth < 761) { stem.classList.remove("on"); return; }
+    if (!lit || innerWidth < 761 || !lit.offsetParent) { stem.classList.remove("on"); return; }   // nothing lit, narrow layout, or the card's tab is hidden
     const pill = lit.closest(".year-group").querySelector(".year").getBoundingClientRect();
     const c = lit.getBoundingClientRect();
     const tick = c.top + 40, mid = pill.top + pill.height / 2;
-    stem.style.left = `${pill.left + pill.width / 2 + scrollX}px`;
-    stem.style.top = `${Math.min(tick, mid) + scrollY}px`;
+    stem.style.left = `${pill.left + pill.width / 2}px`;   // fixed to the window, so it never makes the page longer
+    stem.style.top = `${Math.min(tick, mid)}px`;
     stem.style.height = `${Math.abs(tick - mid)}px`;
     stem.classList.add("on");
   }
@@ -267,7 +267,8 @@
     tl.addEventListener("focusin", (e) => light(e.target.closest(".card")));
     tl.addEventListener("focusout", () => light(null));
   }
-  addEventListener("scroll", () => { if (lit) drawStem(); }, { passive: true });   // the year label is sticky, so follow it
+  addEventListener("scroll", () => { if (lit) drawStem(); }, { passive: true });
+  addEventListener("hashchange", () => light(null));   // switching tabs clears the hover line   // the year label is sticky, so follow it
 
   // ---------- 6. Timeline line fills in as you read ----------
   let ticking = false;

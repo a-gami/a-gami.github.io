@@ -241,3 +241,6 @@
 /* Same long fade on narrow screens too */
 .pcb-belt { -webkit-mask-image: linear-gradient(to right, transparent, #000 28%, #000 72%, transparent);
                     mask-image: linear-gradient(to right, transparent, #000 28%, #000 72%, transparent); }
+
+/* The hover line is pinned to the window, not the page */
+.stem { position: fixed; }
