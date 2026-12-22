@@ -244,3 +244,6 @@
 
 /* The hover line is pinned to the window, not the page */
 .stem { position: fixed; }
+
+/* Theme button sits above the big name heading, which overlaps its lower half */
+.theme-toggle { z-index: 5; }
