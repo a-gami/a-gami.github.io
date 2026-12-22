@@ -409,7 +409,7 @@ const PROJECTS = [
     ],
     videos: [
       { src: "images/bionic-hand/videos/spring-2024-demo.mp4", muted: true, poster: "images/bionic-hand/posters/spring-2024-demo.jpg", title: "Spring 2024 demo video", caption: "The first version of the hand: a MyoWare sensor and Arduino driving two motors to close the fingers." },
-      { src: "images/bionic-hand/videos/hand-7685.mp4", muted: true, poster: "images/bionic-hand/posters/hand-7685.jpg", title: "Muscle-controlled hand", caption: "A club member controls the hand with the muscle signals in their forearm, using the myoware sensor." },
+      { src: "images/bionic-hand/videos/hand-7685.mp4", muted: true, poster: "images/bionic-hand/posters/hand-7685.jpg", title: "Muscle-controlled hand", caption: "A club member controls the hand with the muscle signals in their forearm, using the MyoWare sensor." },
     ],
     link: "",
   },
@@ -425,7 +425,7 @@ const PROJECTS = [
       "Designed electronics for a modular quadcopter that docks with interchangeable tools. I became lead of the electrical team as a second-semester freshman and led it for three semesters. I taught new members, designed the PCB that docks the drone to its tools, and helped ideate and build new tool attachments.",
     highlights: [
       "Designed my first-ever PCB in Altium Designer, teaching myself the software and then teaching it to other members",
-      "Became co-lead of the electrical team in Spring 2024, planning development with the software and mechanical leads for a club of about 20 members",
+      "Became lead of the electrical team in Spring 2024, planning development with the software and mechanical leads for a club of about 20 members",
       "Designed the Modular Toolchanger v2 (MTv2), then redesigned it as MTv3 in Altium. It is an ESP32-based board that controls four servo motors over SPI to connect to tools, with an integrated buck converter accepting up to 36 V (~3.2 W during motor operation)",
       "Ordered the board partly assembled, hand-soldered the rest, and brought it up with an oscilloscope and DMM",
       "Won a $750 PEAK Base Camp Award for a photogrammetry mapping tool for the drone (details below and on the Research tab)",
